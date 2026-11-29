@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+backend/.env
+*.db
+node_modules/
+frontend/dist/
+frontend/.env
+# Large / environment-specific data
+datasets/*
+!datasets/README.md
+!datasets/.gitkeep
+trained_models/*.joblib
+trained_models/model_meta.json
+reports/*.pdf
+*.pcap
+*.pcapng
+.DS_Store
+.vscode/
+.idea/

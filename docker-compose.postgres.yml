@@ -1,0 +1,14 @@
+# Optional PostgreSQL for local use:  docker compose -f docker-compose.postgres.yml up -d
+# Then in backend/.env:  DATABASE_URL=postgresql+psycopg2://netsentry:change-me-locally@localhost:5432/netsentry
+# and:                   pip install -r backend/requirements-postgres.txt
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: netsentry
+      POSTGRES_PASSWORD: change-me-locally
+      POSTGRES_DB: netsentry
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:
