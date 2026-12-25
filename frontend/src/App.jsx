@@ -9,6 +9,7 @@ import Analyzer from './pages/Analyzer'
 import { Login, Register } from './pages/AuthPages'
 import Dashboard from './pages/Dashboard'
 import Detection from './pages/Detection'
+import FirewallLab from './pages/FirewallLab'
 import Landing from './pages/Landing'
 import Monitor from './pages/Monitor'
 import Reports from './pages/Reports'
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/analyzer" element={<Analyzer />} />
         <Route path="/analyzer/:id" element={<Analyzer />} />
         <Route path="/detection" element={<Detection />} />
+        <Route path="/firewall" element={<FirewallLab />} />
         <Route path="/alerts" element={<Alerts />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/reports" element={<Reports />} />

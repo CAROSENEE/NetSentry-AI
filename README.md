@@ -35,6 +35,7 @@ scans, floods and brute-force attempts, and understand *why* something was flagg
 | Auth + RBAC | Register/login/logout, bcrypt, JWT, protected routes. Roles: **admin** (everything), **analyst** (upload, simulate, manage alerts), **viewer** (read-only) |
 | PCAP analyzer | Drag-and-drop upload; extension + magic-byte + size validation; packet/time limits; protocol, size, top-talker and service stats; timeline; first 100 packets |
 | Detection (10 rules) | Port scan (vertical + host sweep), brute-force connection rate, DDoS/DoS flood, volume spike, suspicious ports, beaconing, illegal TCP flags, ARP conflicts, oversized ICMP. Each alert carries its evidence |
+| Firewall policy lab | Per-user synthetic packet simulator with priority-ordered allow/deny rules, default deny, TCP reply tracking, explainable burst/port-sweep signals, custom rules, and JSON export |
 | ML | 25 flow features, dataset loader, preprocessing, training of Random Forest / Gradient Boosting / Decision Tree / Logistic Regression, hold-out evaluation, model comparison, joblib serialisation, inference |
 | Alerts | Event ID, timestamp, source/destination IP, protocol, category, severity (Critical/High/Medium/Low), reason, status (New/Investigating/Resolved/False Positive); filters, search, detail drawer |
 | Dashboard / analytics | Totals, normal/suspicious/attack packets, protocol distribution, traffic graph, attack and severity distribution, daily frequency, history |
@@ -62,7 +63,7 @@ flowchart LR
 
 ```
 NetSentry-AI/
-├── backend/app/{api,core,database,models,schemas,services,network,detection,ml}
+├── backend/app/{api,core,database,models,schemas,services,network,detection,firewall,ml}
 ├── backend/tests/        pytest: API, auth, RBAC, PCAP parsing, flows, rules, ML pipeline, DB
 ├── frontend/src/{components,pages,layouts,services,hooks,context}   Vitest tests in src/__tests__
 ├── datasets/  trained_models/  reports/  docs/
@@ -124,6 +125,12 @@ measured value. Thresholds are generic defaults in `DetectionConfig`, not tuned 
 (suspicious-type categories) or attack (scan, flood, brute force, ML attack classes); everything else is "not flagged".
 It is flow-level attribution, not a per-packet verdict, and "normal" does not mean verified safe.
 
+## Firewall policy lab
+
+The **Firewall Policy Lab** is a separate policy simulator alongside the intrusion-detection pipeline. Sign in as an analyst or admin, open **Firewall Policy Lab**, then inspect a packet or run the built-in scenario. Rules use first-match priority and default deny; allowed TCP replies can match a five-minute per-user flow table. The page shows the matched rule, decision reason, recent events, and transparent burst/port-sweep thresholds. It also supports custom rules and JSON export.
+
+The lab evaluates synthetic packet metadata using documentation IP addresses. It does not capture live packets, forward traffic, or modify host firewall settings. Its rate and port-sweep signals are threshold heuristics, not a trained ML model. Policy, flows, and events are scoped per account in memory and reset when the backend process restarts. Read [the Bengali firewall lab guide](docs/FIREWALL_LAB_BN.md) and [the project report](reports/firewall_policy_lab.md) for the learning notes and showcase plan.
+
 ## Dataset and ML workflow
 
 See [docs/DATASET.md](docs/DATASET.md). In short:
@@ -155,6 +162,10 @@ All endpoints except register, login and health require `Authorization: Bearer <
 | GET / PATCH (W) | `/api/alerts/{id}` | Details / `{status}` |
 | GET | `/api/dashboard/summary` | Totals and chart data (`source_type` filter) |
 | GET | `/api/detection/overview` | Rule catalogue, engine status, model comparison |
+| GET | `/api/firewall/state` | Current account's firewall lab rules, metrics, chart, and recent events |
+| POST (W) | `/api/firewall/packets`, `/api/firewall/demo` | Inspect one synthetic packet or run the bundled firewall scenario |
+| POST / DELETE (W) | `/api/firewall/rules`, `/api/firewall/rules/{rule_id}` | Add a custom rule / remove a custom rule |
+| POST (W) | `/api/firewall/reset` | Reset the current account's in-memory firewall lab |
 | GET | `/api/monitor/status` | Live-capture capability and simulation scenarios |
 | POST (A) | `/api/monitor/capture` | Passive capture `{interface, duration_seconds, max_packets, authorized}` |
 | GET | `/api/reports/summary` | Overall PDF |
@@ -179,7 +190,8 @@ Not generated in this build. Run the app, save captures into `docs/screenshots/`
 ## Future improvements
 
 DNS/TLS-aware rules, Zeek/Suricata log import, calibrated model scores and per-alert explanations, background job queue for large files,
-streaming live dashboard, token revocation/refresh, Alembic migrations, optional PyShark/tshark backend.
+streaming live dashboard, token revocation/refresh, Alembic migrations, persistent firewall policy history and rule shadowing analysis,
+then a separate isolated-VM firewall enforcement adapter.
 
 ## License
 

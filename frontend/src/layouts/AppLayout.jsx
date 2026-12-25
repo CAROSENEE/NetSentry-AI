@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { BarChart3, Bell, FileText, Info, LayoutDashboard, LogOut, Menu, Radio, ShieldHalf, UserCog, UploadCloud, X } from 'lucide-react'
+import { BarChart3, Bell, FileText, Info, LayoutDashboard, LogOut, Menu, Radio, Shield, ShieldHalf, UserCog, UploadCloud, X } from 'lucide-react'
 import Logo from '../components/Logo'
 import { useAuth } from '../context/AuthContext'
 
@@ -9,6 +9,7 @@ const NAV = [
   { to: '/monitor', label: 'Network Monitor', icon: Radio },
   { to: '/analyzer', label: 'PCAP Analyzer', icon: UploadCloud },
   { to: '/detection', label: 'Intrusion Detection', icon: ShieldHalf },
+  { to: '/firewall', label: 'Firewall Policy Lab', icon: Shield },
   { to: '/alerts', label: 'Security Alerts', icon: Bell },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/reports', label: 'Reports', icon: FileText },
